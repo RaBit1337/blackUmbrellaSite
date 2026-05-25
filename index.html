@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Black Umbrella — web design and development. Built like your dotfiles: minimal, fast, intentional.">
+  <title>Black Umbrella — Web Design & Development</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Black monochrome */
+      --base: #121212;
+      --mantle: #0c0c0c;
+      --crust: #050505;
+      --surface0: #1a1a1a;
+      --surface1: #262626;
+      --overlay0: #4a4a4a;
+      --overlay1: #636363;
+      --text: #ececec;
+      --subtext0: #9a9a9a;
+      --subtext1: #b5b5b5;
+      --dim: #6e6e6e;
+      --bright: #ffffff;
+      --muted: #787878;
+
+      --accent: var(--bright);
+      --accent-dim: rgba(255, 255, 255, 0.06);
+      --border: var(--surface0);
+      --border-active: #888888;
+      --glow: 0 0 0 1px #666666, 0 0 20px rgba(255, 255, 255, 0.04);
+
+      --font: "JetBrains Mono", ui-monospace, monospace;
+      --gap: 10px;
+      --radius: 8px;
+      --bar-h: 36px;
+      --titlebar-h: 32px;
+      --max-width: 1100px;
+      --transition: 0.2s ease;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      font-size: 0.8125rem;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--crust);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea { font: inherit; color: inherit; }
+
+    /* Dot-grid wallpaper (typical rice bg) */
+    .desktop {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--crust);
+      background-image:
+        radial-gradient(circle at 1px 1px, var(--surface0) 1px, transparent 0);
+      background-size: 24px 24px;
+      padding-top: var(--bar-h);
+    }
+
+    .container {
+      width: min(100% - 2rem, var(--max-width));
+      margin-inline: auto;
+    }
+
+    /* ── Waybar ── */
+    .waybar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 200;
+      height: var(--bar-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.75rem;
+      background: rgba(8, 8, 8, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.7rem;
+    }
+
+    .waybar__left,
+    .waybar__center,
+    .waybar__right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .waybar__center {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--subtext0);
+      pointer-events: none;
+    }
+
+    .waybar__logo {
+      color: var(--text);
+      font-weight: 600;
+      margin-right: 0.25rem;
+    }
+
+    .workspace {
+      display: flex;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .workspace__btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 1.5rem;
+      height: 1.35rem;
+      padding: 0 0.35rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      color: var(--overlay1);
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
+    }
+
+    .workspace__btn:hover {
+      color: var(--text);
+      background: var(--surface0);
+    }
+
+    .workspace__btn.is-active {
+      color: var(--crust);
+      background: var(--text);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    .waybar__sep {
+      width: 1px;
+      height: 1rem;
+      background: var(--surface1);
+      margin: 0 0.25rem;
+    }
+
+    .waybar__module {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      color: var(--subtext0);
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .waybar__module:hover {
+      background: var(--surface0);
+      color: var(--text);
+    }
+
+    .waybar__module--accent { color: var(--text); }
+    .waybar__module--warn { color: var(--subtext0); }
+    .waybar__dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+    }
+
+    .waybar__toggle {
+      display: none;
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 4px;
+      color: var(--text);
+      cursor: pointer;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.65rem;
+    }
+
+    .waybar__drawer {
+      display: none;
+    }
+
+    /* ── Window chrome ── */
+    .win {
+      background: var(--base);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .win:hover,
+    .win.is-focused {
+      border-color: var(--border-active);
+      box-shadow: var(--glow);
+    }
+
+    .win__titlebar {
+      display: flex;
+      align-items: center;
+      height: var(--titlebar-h);
+      padding: 0 0.6rem;
+      background: var(--mantle);
+      border-bottom: 1px solid var(--border);
+      gap: 0.5rem;
+      user-select: none;
+    }
+
+    .win__controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .win__ctrl {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: none;
+    }
+
+    .win__ctrl--close { background: #3a3a3a; }
+    .win__ctrl--min { background: #525252; }
+    .win__ctrl--max { background: #6e6e6e; }
+
+    .win__title {
+      flex: 1;
+      font-size: 0.68rem;
+      color: var(--subtext0);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .win__title .path { color: var(--subtext0); }
+    .win__title .file { color: var(--text); }
+
+    .win__badge {
+      font-size: 0.6rem;
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+      background: var(--surface0);
+      color: var(--muted);
+      text-transform: lowercase;
+      flex-shrink: 0;
+    }
+
+    .win__body {
+      padding: 1.25rem 1.5rem 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .win__body { padding: 1.5rem 2rem 2rem; }
+    }
+
+    /* ── Syntax (monochrome luminance) ── */
+    .prompt-user { color: var(--text); }
+    .prompt-at { color: var(--overlay0); }
+    .prompt-host { color: var(--subtext1); }
+    .prompt-path { color: var(--subtext0); }
+    .prompt-symbol { color: var(--overlay0); }
+    .syn-cmd { color: var(--bright); }
+    .syn-flag { color: var(--dim); }
+    .syn-str { color: var(--subtext1); }
+    .syn-comment { color: var(--overlay0); font-style: italic; }
+    .syn-key { color: var(--subtext0); }
+    .syn-val { color: var(--text); }
+
+    /* ── Hero / terminal window ── */
+    .hero {
+      padding: 1.5rem 0 2rem;
+    }
+
+    .hero .win__body {
+      padding-top: 1rem;
+    }
+
+    .term-line {
+      margin-bottom: 0.35rem;
+      font-size: 0.75rem;
+    }
+
+    .term-line + .term-line { margin-top: 0.15rem; }
+
+    .hero__title {
+      font-size: clamp(1.75rem, 6vw, 3rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin: 1rem 0 0.5rem;
+      color: var(--text);
+    }
+
+    .hero__title span { color: var(--bright); }
+
+    .hero__tagline {
+      color: var(--subtext0);
+      max-width: 48ch;
+      margin-bottom: 1.25rem;
+      font-size: 0.8rem;
+    }
+
+    .hero__output {
+      border-left: 2px solid var(--surface1);
+      padding-left: 1rem;
+      margin: 1rem 0 1.25rem;
+      color: var(--subtext0);
+      font-size: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.55rem 1rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      background: var(--surface0);
+      color: var(--text);
+      border: 1px solid var(--surface1);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
+    }
+
+    .btn:hover {
+      background: var(--accent-dim);
+      border-color: var(--border-active);
+      color: var(--bright);
+    }
+
+    .btn__key {
+      color: var(--overlay0);
+      font-size: 0.65rem;
+    }
+
+    /* Hyprland keybind hint */
+    .keybind-hint {
+      margin-top: 1.25rem;
+      font-size: 0.65rem;
+      color: var(--overlay0);
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 0.1rem 0.35rem;
+      background: var(--surface0);
+      border: 1px solid var(--surface1);
+      border-radius: 3px;
+      color: var(--subtext1);
+      font-size: 0.6rem;
+    }
+
+    /* ── Sections layout ── */
+    .workspace-area {
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap);
+      padding-bottom: 3rem;
+    }
+
+    section {
+      scroll-margin-top: calc(var(--bar-h) + var(--gap));
+    }
+
+    .section-head {
+      margin-bottom: var(--gap);
+    }
+
+    .section-head .term-line {
+      margin-bottom: 0.25rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.1rem, 3vw, 1.35rem);
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 0.35rem;
+    }
+
+    /* ── Services: tiled windows ── */
+    .tile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--gap);
+    }
+
+    .tile-grid .win__body {
+      padding: 1rem 1.25rem 1.25rem;
+    }
+
+    .service-card__idx {
+      color: var(--muted);
+      font-size: 0.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .service-card__title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .service-card__desc {
+      font-size: 0.72rem;
+      color: var(--subtext0);
+      line-height: 1.55;
+    }
+
+    /* ── About: split panes ── */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: var(--gap);
+    }
+
+    .about__text {
+      font-size: 0.75rem;
+      color: var(--subtext0);
+    }
+
+    .about__text p + p { margin-top: 0.85rem; }
+
+    .config-block {
+      font-size: 0.68rem;
+      line-height: 1.7;
+      color: var(--subtext0);
+      background: var(--mantle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.85rem 1rem;
+      margin-top: 0.75rem;
+      overflow-x: auto;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .stat__val {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .stat__lbl {
+      font-size: 0.6rem;
+      color: var(--overlay0);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ── Contact form ── */
+    .contact-split {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: var(--gap);
+    }
+
+    .contact__intro {
+      font-size: 0.75rem;
+      color: var(--subtext0);
+    }
+
+    .contact__email {
+      display: inline-block;
+      margin-top: 0.85rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--surface1);
+      padding-bottom: 2px;
+      transition: color var(--transition), border-color var(--transition);
+    }
+
+    .contact__email:hover {
+      color: var(--bright);
+      border-color: var(--border-active);
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .form__row {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .form__label {
+      font-size: 0.65rem;
+      color: var(--overlay0);
+    }
+
+    .form__label::before {
+      content: "# ";
+      color: var(--surface1);
+    }
+
+    .form__input,
+    .form__textarea {
+      background: var(--mantle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.5rem 0.65rem;
+      outline: none;
+      font-size: 0.75rem;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .form__input:focus,
+    .form__textarea:focus {
+      border-color: var(--border-active);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+    }
+
+    .form__textarea {
+      resize: vertical;
+      min-height: 6rem;
+    }
+
+    .form__feedback {
+      font-size: 0.7rem;
+      min-height: 1.2em;
+      color: var(--subtext1);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .form__feedback.is-visible { opacity: 1; }
+    .form__feedback.is-error { color: var(--overlay1); }
+
+    /* ── Footer / bottom bar ── */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.75rem;
+      background: rgba(8, 8, 8, 0.92);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      font-size: 0.62rem;
+      color: var(--overlay0);
+    }
+
+    .bottom-bar a {
+      color: var(--subtext0);
+      transition: color var(--transition);
+    }
+
+    .bottom-bar a:hover { color: var(--bright); }
+
+    .bottom-bar__links {
+      display: flex;
+      gap: 1rem;
+      list-style: none;
+    }
+
+    /* ── Reveal ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      .waybar__center { display: none; }
+
+      .waybar__toggle { display: block; }
+
+      .waybar__drawer {
+        display: none;
+        position: fixed;
+        top: var(--bar-h);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        background: var(--mantle);
+        border-bottom: 1px solid var(--border);
+        padding: 0.5rem;
+      }
+
+      .waybar__drawer.is-open { display: flex; }
+
+      .waybar__drawer .waybar__module {
+        justify-content: flex-start;
+        padding: 0.6rem 0.75rem;
+        border-radius: 4px;
+      }
+
+      .tile-grid,
+      .split,
+      .contact-split {
+        grid-template-columns: 1fr;
+      }
+
+      .workspace { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 480px) {
+      .waybar__module--hide-sm { display: none; }
+      .win__badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="waybar" id="waybar">
+    <div class="waybar__left">
+      <span class="waybar__logo" aria-hidden="true">[*]</span>
+      <nav aria-label="Workspaces">
+        <ul class="workspace" id="workspace">
+          <li><button type="button" class="workspace__btn is-active" data-section="hero">1</button></li>
+          <li><button type="button" class="workspace__btn" data-section="services">2</button></li>
+          <li><button type="button" class="workspace__btn" data-section="about">3</button></li>
+          <li><button type="button" class="workspace__btn" data-section="contact">4</button></li>
+        </ul>
+      </nav>
+      <span class="waybar__sep" aria-hidden="true"></span>
+      <a href="#hero" class="waybar__module">Black Umbrella</a>
+    </div>
+    <div class="waybar__center" id="waybar-title">hyprland — Black Umbrella</div>
+    <div class="waybar__right">
+      <span class="waybar__module waybar__module--hide-sm" title="Layout">[#] dwindle</span>
+      <span class="waybar__module waybar__module--accent" title="Status">
+        <span class="waybar__dot" aria-hidden="true"></span> accepting projects
+      </span>
+      <span class="waybar__module waybar__module--warn" id="clock">--:--</span>
+      <button type="button" class="waybar__toggle" id="waybar-toggle" aria-expanded="false" aria-controls="waybar-drawer">menu</button>
+    </div>
+    <div class="waybar__drawer" id="waybar-drawer">
+      <a href="#services" class="waybar__module">services</a>
+      <a href="#about" class="waybar__module">about</a>
+      <a href="#contact" class="waybar__module">contact</a>
+    </div>
+  </header>
+
+  <div class="desktop">
+    <main class="container workspace-area">
+      <!-- WS 1: Hero terminal -->
+      <section class="hero" id="hero">
+        <article class="win is-focused reveal" data-win="hero">
+          <div class="win__titlebar">
+            <div class="win__controls" aria-hidden="true">
+              <span class="win__ctrl win__ctrl--close"></span>
+              <span class="win__ctrl win__ctrl--min"></span>
+              <span class="win__ctrl win__ctrl--max"></span>
+            </div>
+            <span class="win__title"><span class="path">~/studio</span>/<span class="file">readme.md</span> — foot</span>
+            <span class="win__badge">tile</span>
+          </div>
+          <div class="win__body">
+            <p class="term-line">
+              <span class="prompt-user">client</span><span class="prompt-at">@</span><span class="prompt-host">blackumbrella</span><span class="prompt-symbol">:</span><span class="prompt-path">~/studio</span><span class="prompt-symbol">$</span>
+              <span class="syn-cmd">cat</span> <span class="syn-str">tagline.txt</span>
+            </p>
+            <h1 class="hero__title">Black <span>Umbrella</span></h1>
+            <p class="hero__tagline">Web design &amp; development — configured for speed, gaps, and zero bloat.</p>
+            <div class="hero__output">
+              <p><span class="syn-comment"># ships like your dotfiles: intentional, rebuildable, yours</span></p>
+              <p>Quietly exceptional sites for brands that refuse to look like a Bootstrap demo.</p>
+            </div>
+            <p class="term-line">
+              <span class="prompt-user">client</span><span class="prompt-at">@</span><span class="prompt-host">blackumbrella</span><span class="prompt-symbol">:</span><span class="prompt-path">~/studio</span><span class="prompt-symbol">$</span>
+              <span class="syn-cmd">./start-project</span> <span class="syn-flag">--new</span>
+            </p>
+            <a href="#contact" class="btn">
+              <span class="btn__key">[enter]</span> start a project
+            </a>
+            <p class="keybind-hint">
+              <span class="kbd">SUPER</span> + <span class="kbd">Return</span> to contact —
+              <span class="kbd">SUPER</span> + <span class="kbd">1-4</span> switch workspace
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- WS 2: Services -->
+      <section id="services">
+        <div class="section-head reveal">
+          <p class="term-line">
+            <span class="prompt-user">client</span><span class="prompt-at">@</span><span class="prompt-host">blackumbrella</span><span class="prompt-symbol">:</span><span class="prompt-path">~/services</span><span class="prompt-symbol">$</span>
+            <span class="syn-cmd">ls</span> <span class="syn-flag">-la</span>
+          </p>
+          <h2 class="section-title">modules/</h2>
+        </div>
+        <div class="tile-grid">
+          <article class="win reveal" data-win="design">
+            <div class="win__titlebar">
+              <div class="win__controls" aria-hidden="true">
+                <span class="win__ctrl win__ctrl--close"></span>
+                <span class="win__ctrl win__ctrl--min"></span>
+                <span class="win__ctrl win__ctrl--max"></span>
+              </div>
+              <span class="win__title"><span class="path">~/services</span>/<span class="file">design.conf</span></span>
+              <span class="win__badge">tile</span>
+            </div>
+            <div class="win__body">
+              <p class="service-card__idx">01 — web-design</p>
+              <h3 class="service-card__title">Web Design</h3>
+              <p class="service-card__desc">Interfaces with gaps and hierarchy. Typography and layout tuned like a status bar — dense info, zero clutter.</p>
+            </div>
+          </article>
+          <article class="win reveal" data-win="dev">
+            <div class="win__titlebar">
+              <div class="win__controls" aria-hidden="true">
+                <span class="win__ctrl win__ctrl--close"></span>
+                <span class="win__ctrl win__ctrl--min"></span>
+                <span class="win__ctrl win__ctrl--max"></span>
+              </div>
+              <span class="win__title"><span class="path">~/services</span>/<span class="file">dev.conf</span></span>
+              <span class="win__badge">tile</span>
+            </div>
+            <div class="win__body">
+              <p class="service-card__idx">02 — web-dev</p>
+              <h3 class="service-card__title">Web Development</h3>
+              <p class="service-card__desc">Fast, accessible builds. Clean repos you can grep at 2am without crying. No dependency hell.</p>
+            </div>
+          </article>
+          <article class="win reveal" data-win="commerce">
+            <div class="win__titlebar">
+              <div class="win__controls" aria-hidden="true">
+                <span class="win__ctrl win__ctrl--close"></span>
+                <span class="win__ctrl win__ctrl--min"></span>
+                <span class="win__ctrl win__ctrl--max"></span>
+              </div>
+              <span class="win__title"><span class="path">~/services</span>/<span class="file">shop.conf</span></span>
+              <span class="win__badge">float</span>
+            </div>
+            <div class="win__body">
+              <p class="service-card__idx">03 — ecommerce</p>
+              <h3 class="service-card__title">E-commerce</h3>
+              <p class="service-card__desc">Storefronts and checkout that convert without modal spam. Shopify, custom, or headless — your stack.</p>
+            </div>
+          </article>
+          <article class="win reveal" data-win="maint">
+            <div class="win__titlebar">
+              <div class="win__controls" aria-hidden="true">
+                <span class="win__ctrl win__ctrl--close"></span>
+                <span class="win__ctrl win__ctrl--min"></span>
+                <span class="win__ctrl win__ctrl--max"></span>
+              </div>
+              <span class="win__title"><span class="path">~/services</span>/<span class="file">maintain.conf</span></span>
+              <span class="win__badge">tile</span>
+            </div>
+            <div class="win__body">
+              <p class="service-card__idx">04 — maintenance</p>
+              <h3 class="service-card__title">Maintenance</h3>
+              <p class="service-card__desc">Updates, performance, security. Your site stays patched while you stay in the flow.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- WS 3: About -->
+      <section id="about">
+        <div class="split">
+          <article class="win reveal" data-win="about-meta">
+            <div class="win__titlebar">
+              <div class="win__controls" aria-hidden="true">
+                <span class="win__ctrl win__ctrl--close"></span>
+                <span class="win__ctrl win__ctrl--min"></span>
+                <span class="win__ctrl win__ctrl--max"></span>
+              </div>
+              <span class="win__title"><span class="path">~/.config</span>/<span class="file">studio</span></span>
+              <span class="win__badge">tile</span>
+            </div>
+            <div class="win__body">
+              <p class="term-line">
+                <span class="syn-cmd">hyprctl</span> <span class="syn-flag">version</span>
+              </p>
+              <h2 class="section-title">Under cover, on purpose</h2>
+              <div class="config-block">
+                <span class="syn-key">studio</span> = <span class="syn-str">"black-umbrella"</span><br>
+                <span class="syn-key">founded</span> = <span class="syn-val">2019</span><br>
+                <span class="syn-key">team_size</span> = <span class="syn-val">small_by_design</span><br>
+                <span class="syn-key">gaps_in</span> = <span class="syn-val">10</span>
+              </div>
+              <div class="stat-row">
+                <div>
+                  <p class="stat__val">2019</p>
+                  <p class="stat__lbl">est.</p>
+                </div>
+                <div>
+                  <p class="stat__val">few</p>
+                  <p class="stat__lbl">clients / yr</p>
+                </div>
+              </div>
+            </div>
+          </article>
+          <article class="win reveal" data-win="about-body">
+            <div class="win__titlebar">
+              <div class="win__controls" aria-hidden="true">
+                <span class="win__ctrl win__ctrl--close"></span>
+                <span class="win__ctrl win__ctrl--min"></span>
+                <span class="win__ctrl win__ctrl--max"></span>
+              </div>
+              <span class="win__title"><span class="path">~/studio</span>/<span class="file">about.md</span> — nvim</span>
+              <span class="win__badge">tile</span>
+            </div>
+            <div class="win__body about__text">
+              <p>Black Umbrella is a small studio for clients who care how things <em>feel</em> — not how they look in a slide deck. Fewer projects, more attention per window.</p>
+              <p>No account managers, no template churn. Direct line to the people who design and build your site. Output that's technically sound, visually composed, and unmistakably yours.</p>
+              <p class="term-line" style="margin-top: 1rem;">
+                <span class="syn-comment"># reload when you're ready</span><br>
+                <span class="syn-cmd">systemctl</span> <span class="syn-flag">--user</span> restart <span class="syn-str">your-launch</span>
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- WS 4: Contact -->
+      <section id="contact">
+        <article class="win reveal" data-win="contact">
+          <div class="win__titlebar">
+            <div class="win__controls" aria-hidden="true">
+              <span class="win__ctrl win__ctrl--close"></span>
+              <span class="win__ctrl win__ctrl--min"></span>
+              <span class="win__ctrl win__ctrl--max"></span>
+            </div>
+            <span class="win__title"><span class="path">~/studio</span>/<span class="file">contact.form</span></span>
+            <span class="win__badge">float</span>
+          </div>
+          <div class="win__body">
+            <div class="contact-split">
+              <div>
+                <p class="term-line">
+                  <span class="prompt-user">client</span><span class="prompt-at">@</span><span class="prompt-host">blackumbrella</span><span class="prompt-symbol">:</span><span class="prompt-path">~/contact</span><span class="prompt-symbol">$</span>
+                  <span class="syn-cmd">mail</span> <span class="syn-flag">-s</span> <span class="syn-str">"new project"</span>
+                </p>
+                <h2 class="section-title">compose message</h2>
+                <p class="contact__intro">New build, redesign, or something in between. We reply within two business days.</p>
+                <a href="mailto:hello@blackumbrella.studio" class="contact__email">hello@blackumbrella.studio</a>
+              </div>
+              <form class="form" id="contact-form" novalidate>
+                <div class="form__row">
+                  <label class="form__label" for="name">name</label>
+                  <input class="form__input" type="text" id="name" name="name" required autocomplete="name" placeholder="stranger@earth">
+                </div>
+                <div class="form__row">
+                  <label class="form__label" for="email">email</label>
+                  <input class="form__input" type="email" id="email" name="email" required autocomplete="email" placeholder="you@domain.tld">
+                </div>
+                <div class="form__row">
+                  <label class="form__label" for="message">message</label>
+                  <textarea class="form__textarea" id="message" name="message" required placeholder="# describe your stack, timeline, vibes..."></textarea>
+                </div>
+                <button type="submit" class="btn">
+                  <span class="btn__key">:w</span> send
+                </button>
+                <p class="form__feedback" id="form-feedback" role="status" aria-live="polite"></p>
+              </form>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <footer class="bottom-bar">
+    <span>~/ <span id="year"></span> black-umbrella · wayland</span>
+    <ul class="bottom-bar__links">
+      <li><a href="#services">services</a></li>
+      <li><a href="#about">about</a></li>
+      <li><a href="#contact">contact</a></li>
+    </ul>
+  </footer>
+
+  <script>
+    (function () {
+      const waybar = document.getElementById("waybar");
+      const waybarTitle = document.getElementById("waybar-title");
+      const clockEl = document.getElementById("clock");
+      const workspaceBtns = document.querySelectorAll(".workspace__btn");
+      const sections = ["hero", "services", "about", "contact"];
+      const form = document.getElementById("contact-form");
+      const feedback = document.getElementById("form-feedback");
+      const yearEl = document.getElementById("year");
+      const waybarToggle = document.getElementById("waybar-toggle");
+      const waybarDrawer = document.getElementById("waybar-drawer");
+      const wins = document.querySelectorAll(".win");
+
+      yearEl.textContent = new Date().getFullYear();
+
+      const sectionTitles = {
+        hero: "readme.md — foot",
+        services: "modules/ — ls",
+        about: "studio — hyprctl",
+        contact: "contact.form — float"
+      };
+
+      /* Live clock (waybar module) */
+      function updateClock() {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+
+      updateClock();
+      setInterval(updateClock, 30000);
+
+      /* Workspace buttons + scroll spy */
+      function setActiveWorkspace(id) {
+        workspaceBtns.forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.dataset.section === id);
+        });
+        waybarTitle.textContent = "hyprland — " + (sectionTitles[id] || "Black Umbrella");
+      }
+
+      workspaceBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const id = btn.dataset.section;
+          const el = document.getElementById(id);
+          if (!el) return;
+          const top = el.getBoundingClientRect().top + window.scrollY - waybar.offsetHeight - 10;
+          window.scrollTo({ top: top, behavior: "smooth" });
+          setActiveWorkspace(id);
+        });
+      });
+
+      const spyObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              setActiveWorkspace(entry.target.id);
+            }
+          });
+        },
+        { rootMargin: "-40% 0px -45% 0px", threshold: 0 }
+      );
+
+      sections.forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) spyObserver.observe(el);
+      });
+
+      /* Focus glow on windows (active border vibe) */
+      wins.forEach(function (win) {
+        win.addEventListener("mouseenter", function () {
+          wins.forEach(function (w) { w.classList.remove("is-focused"); });
+          win.classList.add("is-focused");
+        });
+      });
+
+      /* Mobile waybar drawer */
+      waybarToggle.addEventListener("click", function () {
+        const open = waybarDrawer.classList.toggle("is-open");
+        waybarToggle.setAttribute("aria-expanded", String(open));
+      });
+
+      waybarDrawer.querySelectorAll("a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          waybarDrawer.classList.remove("is-open");
+          waybarToggle.setAttribute("aria-expanded", "false");
+        });
+      });
+
+      /* Smooth scroll */
+      document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+        anchor.addEventListener("click", function (e) {
+          const id = this.getAttribute("href");
+          if (!id || id === "#") return;
+          const target = document.querySelector(id);
+          if (!target) return;
+          e.preventDefault();
+          const top = target.getBoundingClientRect().top + window.scrollY - waybar.offsetHeight - 10;
+          window.scrollTo({ top: top, behavior: "smooth" });
+        });
+      });
+
+      /* Keyboard: SUPER+1-4 (simulated with Alt), SUPER+Enter -> contact */
+      document.addEventListener("keydown", function (e) {
+        if (e.altKey && e.key >= "1" && e.key <= "4") {
+          e.preventDefault();
+          const id = sections[parseInt(e.key, 10) - 1];
+          document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveWorkspace(id);
+        }
+        if (e.altKey && e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("contact")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveWorkspace("contact");
+        }
+      });
+
+      /* Reveal on scroll */
+      const revealObserver = new IntersectionObserver(
+        function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.08, rootMargin: "0px 0px -4% 0px" }
+      );
+
+      document.querySelectorAll(".reveal").forEach(function (el) {
+        revealObserver.observe(el);
+      });
+
+      document.querySelectorAll(".hero .reveal").forEach(function (el, i) {
+        setTimeout(function () { el.classList.add("is-visible"); }, 80 + i * 100);
+      });
+
+      /* Contact form */
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        feedback.classList.remove("is-visible", "is-error");
+
+        const name = form.name.value.trim();
+        const email = form.email.value.trim();
+        const message = form.message.value.trim();
+
+        if (!name || !email || !message) {
+          feedback.textContent = "err: missing fields — exit 1";
+          feedback.classList.add("is-visible", "is-error");
+          return;
+        }
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          feedback.textContent = "err: invalid email — exit 1";
+          feedback.classList.add("is-visible", "is-error");
+          return;
+        }
+
+        feedback.textContent = "ok: message queued — we'll reply soon";
+        feedback.classList.add("is-visible");
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
